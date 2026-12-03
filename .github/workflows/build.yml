@@ -23,8 +23,11 @@ jobs:
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Enable Debug Flag and Build APK
-        working-directory: ./Android
         run: |
+          GRADLEW_PATH=$(find . -maxdepth 3 -name "gradlew" | head -n 1)
+          PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+          echo "Found project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           echo "DEBUG_PREMIUM=true" >> local.properties
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -33,5 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LLM-Hub-Debug
-          path: Android/app/build/outputs/apk/debug/*.apk
-          
+          path: "**/app/build/outputs/apk/debug/*.apk"
